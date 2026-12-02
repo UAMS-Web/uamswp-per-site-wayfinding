@@ -5,8 +5,9 @@ name: CI
 # The lint and unit chain is the shared one, `UAMS-Web/uams-ci-workflows`, called by the
 # `checks` job. One definition serves every UAMS-Web repository, so this plugin does not
 # carry a copy that drifts. The call switches on the two jobs only a plugin runs
-# (`floor-lint`, `download-archive`), keeps the chain's defaults of Linux, Windows and macOS
-# legs, runs mutation testing (the changed part of the plugin file on a pull request, all of it
+# (`floor-lint`, `download-archive`), keeps Linux, Windows and macOS legs with
+# `linux-only: false` (the chain runs Linux only by default from v0.17.0), runs mutation
+# testing (the changed part of the plugin file on a pull request, all of it
 # on `workflow_dispatch` and on the weekly `schedule`), and runs the plugin's unit suite as `composer test:unit`.
 # `phpcs` stays off: this plugin has no PHPCS configuration. The chain's own header lists
 # every input and its default.
@@ -50,8 +51,11 @@ jobs:
   checks:
     # Pinned to a release tag, never a branch or a commit, so a change to the chain reaches this
     # plugin only when the pin moves. To take a newer chain, move the pin to the next tag.
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.13.0
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.20.0
     with:
+      # The chain runs every job on Linux only unless a caller says otherwise (v0.17.0). This
+      # plugin keeps the Windows and macOS legs of the jobs that have them.
+      linux-only: false
       # The plugin's only first-party PHP is the file at the repository root, not the chain's
       # default `src`: a pull request mutates it when it changes it.
       mutate-paths: uamswp-per-site-wayfinding.php

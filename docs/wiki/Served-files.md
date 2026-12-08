@@ -22,8 +22,8 @@ On a subdirectory network the two `llms` URLs sit under each subsite's path, for
 
 Saving robots.txt content that blocks every crawler from the whole site needs a ticked confirmation box. The check:
 
-- flags a line that is exactly `Disallow: /` (any letter case, spaces allowed) when the closest `User-agent:` line above it is `User-agent: *`;
-- is cleared by a line that is exactly `Allow: /` anywhere under a `User-agent: *` line, before or after the `Disallow: /`;
+- flags a line that is exactly `Disallow: /` (any letter case, spaces allowed) in a group whose `User-agent:` lines include `User-agent: *`; consecutive `User-agent:` lines form one group, so `*` may come first, last or in between;
+- is cleared by a line that is exactly `Allow: /` anywhere in such a group, before or after the `Disallow: /`;
 - ignores comments (everything after `#`) and blank lines, and accepts any line ending.
 
 | Content | Refused until confirmed? |
@@ -33,9 +33,11 @@ Saving robots.txt content that blocks every crawler from the whole site needs a 
 | `User-agent: *` then `Disallow: /` then `Allow: /` | No |
 | `User-agent: BadBot` then `Disallow: /` | No |
 | `User-agent: *` then `Disallow: /private/` | No |
-| `User-agent: *` then `User-agent: Googlebot` then `Disallow: /` | No, although this group blocks every crawler |
+| `User-agent: *` then `User-agent: Googlebot` then `Disallow: /` | Yes |
+| `User-agent: Googlebot` then `User-agent: *` then `Disallow: /` | Yes |
+| `User-agent: Googlebot` then `User-agent: Bingbot` then `Disallow: /` | No |
 
-The last row is a gap in the guard: a group that lists `*` and then another agent is not checked ([#73](https://github.com/UAMS-Web/uamswp-per-site-wayfinding/issues/73)). The guard runs only where the robots.txt editor appears.
+The guard runs only where the robots.txt editor appears.
 
 ## The tracking event
 

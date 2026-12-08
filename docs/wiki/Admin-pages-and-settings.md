@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v1.3.3.
-
 The plugin adds one page to each subsite's dashboard and two to the network admin. This page lists each one, who can open it, every field, and the option the field saves to.
 
 ## Site Files

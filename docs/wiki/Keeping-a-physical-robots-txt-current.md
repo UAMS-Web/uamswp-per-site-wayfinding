@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v1.3.3.
-
 Some hosts serve `robots.txt` as a file on disk at the web root, maintained by hand. The web server answers with that file before WordPress runs, so nothing saved in the plugin's robots.txt editor reaches crawlers. What the plugin can do for that file is generate its sitemap section: one `Sitemap:` line per public subsite, in a stable order, ready to paste.
 
 1. **Go to Network Admin, then Settings, then Sitemap Block Generator.**

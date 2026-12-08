@@ -117,12 +117,13 @@ function ptxt_unslashed_string(mixed $value): string
 }
 
 /**
- * Returns true only if the User-agent: * group contains a Disallow: / rule
- * that is NOT overridden by a subsequent Allow: / in the same group.
+ * Returns true only if a group whose User-agent: lines include * contains a
+ * Disallow: / rule, and no such group contains an Allow: / rule.
  *
- * Parses robots.txt by User-agent block so that Disallow: / rules targeted
- * at specific bots (SemrushBot, AhrefsBot, etc.) do not trigger the guard.
- * Only a blanket block of all crawlers does.
+ * Consecutive User-agent: lines form one group (RFC 9309, section 2.1), so
+ * the * may come first, last or in between. Parses robots.txt by group so
+ * that Disallow: / rules targeted at specific bots (SemrushBot, AhrefsBot,
+ * etc.) do not trigger the guard. Only a blanket block of all crawlers does.
  *
  * @param  mixed  $content  The saved robots.txt; anything that is not a non-empty string does not block.
  */
@@ -136,22 +137,32 @@ function ptxt_wildcard_disallows_root($content): bool
     $lines = explode("\n", str_replace(["\r\n", "\r"], "\n", $content));
 
     $in_wildcard_group = false;
+    // Consecutive User-agent: lines form one group (RFC 9309, section 2.1).
+    // Starting true is equivalent: the first agent line then ORs into $in_wildcard_group, which starts false.
+    // @pest-mutate-ignore: FalseToTrue
+    $previous_was_agent = false;
     $wildcard_disallow_root = false;
     $wildcard_allow_root = false;
 
     foreach ($lines as $line) {
         // Drop a comment; strpos() cannot fail the way preg_replace() can, which returns null on error.
         $comment_start = strpos($line, '#');
+        // A blank line matches none of the patterns below, so it neither ends a group nor sets a flag.
         $line = trim($comment_start === false ? $line : substr($line, 0, $comment_start));
-        if ($line === '') {
+
+        if (preg_match('/^User-agent:\s*(.+)$/i', $line, $m)) {
+            // The line is trimmed and \s* takes the space after the colon, so $m[1] needs no trim; '*' has no case.
+            $is_wildcard = $m[1] === '*';
+            // A User-agent: line after a rule starts a new group; one after another agent line joins its group.
+            $in_wildcard_group = $previous_was_agent ? ($in_wildcard_group || $is_wildcard) : $is_wildcard;
+            $previous_was_agent = true;
+
             continue;
         }
 
-        if (preg_match('/^User-agent:\s*(.+)$/i', $line, $m)) {
-            $agent = strtolower(trim($m[1]));
-            $in_wildcard_group = ($agent === '*');
-
-            continue;
+        // Only a rule ends the run of agent lines; a line such as Sitemap: is not part of any group.
+        if (preg_match('/^(?:Dis)?allow:/i', $line)) {
+            $previous_was_agent = false;
         }
 
         if (! $in_wildcard_group) {

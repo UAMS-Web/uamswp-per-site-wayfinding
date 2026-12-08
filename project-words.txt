@@ -64,6 +64,7 @@ backgrounding
 backticked
 bcmath
 bepartofthecure
+Bingbot
 blogdescription
 bloginfo
 blogname
@@ -201,6 +202,7 @@ gitsubmodule
 givenname
 globallocationnumber
 glpat
+Googlebot
 Goossens
 gouams
 governmentbuilding

@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v1.3.3.
-
 One entry per symptom, as you meet it: what you see, its cause, and the fix.
 
 - [llms.txt answers 404](#llmstxt-answers-404)

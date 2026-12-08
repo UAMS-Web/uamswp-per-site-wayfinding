@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v1.3.3.
-
 The plugin can send an event to a Google Analytics 4 property for every request to `llms.txt` or `llms-full.txt` on any subsite, so you can see which agents fetch them. One configuration covers the whole network. `robots.txt` is not tracked: a physical `robots.txt` is served by the web server without WordPress, so the plugin cannot see those requests. Use the server's access logs for them.
 
 **Note:** each event carries the requester's IP address and user agent. Check that sending them to GA4 fits your organization's privacy policy before you turn tracking on.

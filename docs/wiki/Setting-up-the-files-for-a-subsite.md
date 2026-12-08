@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v1.3.3.
-
 At the end of this walkthrough one subsite serves its own `llms.txt` and `llms-full.txt`, and, where the subsite owns its host, its own `robots.txt`. It assumes the plugin is network-activated ([Installation (README)](https://github.com/UAMS-Web/uamswp-per-site-wayfinding#installation)) and that you are a super admin.
 
 1. **Open the subsite's dashboard and go to Settings, then Site Files.** The page lists the URLs it serves, for example `https://site-a.example.com/llms.txt`, and shows whether GA4 tracking is Enabled or Disabled.

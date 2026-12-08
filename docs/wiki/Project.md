@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v1.3.3.
-
 ## Where it is developed
 
 The plugin is developed in [UAMS-Web/uamswp-per-site-wayfinding](https://github.com/UAMS-Web/uamswp-per-site-wayfinding) by UAMS Web Services. All of it is one file, `uamswp-per-site-wayfinding.php`; the GitHub download holds that file and the license.

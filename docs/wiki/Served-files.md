@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v1.3.3.
-
 What each URL returns, how `robots.txt` content is checked before it is saved, and what the plugin sends to GA4.
 
 ## The URLs

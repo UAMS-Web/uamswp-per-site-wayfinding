@@ -1,5 +1,3 @@
-Written against the unreleased `main` branch, after v1.3.3.
-
 `robots.txt` belongs to a host, not to a path: a crawler reads exactly one, at the root of the host (`https://example.com/robots.txt`). Whether a subsite can have its own therefore depends on whether it has its own host. `llms.txt` and `llms-full.txt` have no such rule, so every subsite gets those two editors.
 
 ## By kind of network

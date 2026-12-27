@@ -22,6 +22,7 @@ it('registers exactly these hooks, in this order, with these priorities and argu
         ['filter', 'query_vars', 10, 1],
         ['action', 'template_redirect', 10, 1],
         ['filter', 'redirect_canonical', 10, 2],
+        ['action', 'wp_loaded', 10, 1],
         ['action', 'admin_menu', 10, 1],
         ['action', 'network_admin_menu', 10, 1],
     ]);

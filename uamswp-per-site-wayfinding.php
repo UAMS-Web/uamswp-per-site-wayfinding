@@ -35,6 +35,11 @@ if (! defined('ABSPATH')) {
 }
 
 /**
+ * The plugin's version, the same as in the header above. A test fails when they differ.
+ */
+const PTXT_VERSION = '1.3.3';
+
+/**
  * Default robots.txt content for a newly configured site.
  */
 function ptxt_default_robots(): string
@@ -382,14 +387,36 @@ add_filter('redirect_canonical', function ($redirect_url, $requested_url) {
 }, 10, 2);
 
 /**
- * 3. Flush rewrites on activation so llms.txt and llms-full.txt resolve
- * immediately without requiring a manual Save Permalinks step.
+ * 3. Flush each site's own rewrite rules once after an activation or an update,
+ * so llms.txt and llms-full.txt resolve without a manual Save Permalinks step.
  *
- * register_activation_hook only fires on the site where the plugin is
- * activated. On Network Activation, WordPress fires it once per subsite
- * during activation, which is what we want.
+ * WordPress runs the activation hook once, on the site where the plugin is
+ * activated, and on Network Activation too. So every other site, including one
+ * created later, flushes on its own first load: its stored flag then differs
+ * from the plugin version and the ID of the last activation. The ID is there
+ * because a site can lose the rules while the plugin is off, and the version
+ * alone would not change when it comes back on.
+ *
+ * On wp_loaded, after the init hook where plugins and themes register their rules.
+ * Not while WordPress is installing or upgrading, which loads a site without its
+ * own plugins, not in recovery mode, which leaves out the ones that failed, and not
+ * under WP-CLI, which can be told to skip some: a flush there would drop their
+ * rules. The site's next ordinary load does it instead.
  */
+add_action('wp_loaded', function (): void {
+    if (wp_installing() || wp_is_recovery_mode() || did_action('cli_init') > 0) {
+        return;
+    }
+    $flag = PTXT_VERSION.' '.ptxt_site_option_string('ptxt_activation_id');
+    if (ptxt_option_string('ptxt_rewrite_flag', '') === $flag) {
+        return;
+    }
+    flush_rewrite_rules(false);
+    update_option('ptxt_rewrite_flag', $flag);
+});
+
 register_activation_hook(__FILE__, function (): void {
+    update_site_option('ptxt_activation_id', wp_generate_uuid4());
     add_rewrite_rule('^llms\.txt$', 'index.php?llms_txt=1', 'top');
     add_rewrite_rule('^llms-full\.txt$', 'index.php?llms_full_txt=1', 'top');
     flush_rewrite_rules(false);

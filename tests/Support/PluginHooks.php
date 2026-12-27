@@ -20,6 +20,22 @@ use function Patchwork\redefine;
 final class PluginHooks
 {
     /**
+     * Every hook the plugin registers, in order: type, hook, priority, accepted arguments.
+     *
+     * @var list<array{0: string, 1: string, 2: int, 3: int}>
+     */
+    public const EXPECTED = [
+        ['filter', 'robots_txt', 10, 2],
+        ['action', 'init', 10, 1],
+        ['filter', 'query_vars', 10, 1],
+        ['action', 'template_redirect', 10, 1],
+        ['filter', 'redirect_canonical', 10, 2],
+        ['action', 'wp_loaded', 10, 1],
+        ['action', 'admin_menu', 10, 1],
+        ['action', 'network_admin_menu', 10, 1],
+    ];
+
+    /**
      * @var list<array{type: string, hook: string, callback: callable, priority: int, accepted_args: int}>
      */
     private static array $registered = [];
@@ -68,6 +84,26 @@ final class PluginHooks
         require_once __DIR__.'/../../uamswp-per-site-wayfinding.php';
 
         self::$loaded = true;
+
+        // Checked here as well as in HookRegistrationTest. The registrations run once per process, so
+        // coverage credits them to whichever test loads the file first, and a mutation run gives a
+        // change to one of them to that test alone.
+        if (self::summary() !== self::EXPECTED) {
+            throw new \RuntimeException('The plugin registered other hooks than PluginHooks::EXPECTED lists.');
+        }
+    }
+
+    /**
+     * Every registration without its callback, in the shape of EXPECTED.
+     *
+     * @return list<array{0: string, 1: string, 2: int, 3: int}>
+     */
+    public static function summary(): array
+    {
+        return array_map(
+            static fn (array $entry): array => [$entry['type'], $entry['hook'], $entry['priority'], $entry['accepted_args']],
+            self::$registered,
+        );
     }
 
     /**
@@ -87,18 +123,6 @@ final class PluginHooks
         }
 
         return $matches[0]['callback'];
-    }
-
-    /**
-     * Every registration, for tests that pin priority and accepted arguments.
-     *
-     * @return list<array{type: string, hook: string, callback: callable, priority: int, accepted_args: int}>
-     */
-    public static function registered(): array
-    {
-        self::load();
-
-        return self::$registered;
     }
 
     /**

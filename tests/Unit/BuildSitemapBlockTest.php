@@ -27,21 +27,22 @@ it('returns an empty block when WordPress cannot list sites, and finds the main 
 
     expect(ptxt_build_multisite_sitemap_block())->toBe('');
 
-    // get_sites() exists, get_main_site_id() still does not: the root site is blog 1.
+    // get_sites() exists, get_main_site_id() still does not: the root site is blog 1. Its URL sorts
+    // last, so it is first only because it was recognized as the root site.
     when('get_sites')->justReturn([(object) ['blog_id' => '1'], (object) ['blog_id' => '2']]);
     when('switch_to_blog')->justReturn();
     when('get_option')->justReturn('1');
-    when('get_home_url')->alias(fn (int|string $id): string => 'https://site'.$id.'.test/');
+    when('get_home_url')->alias(fn (int|string $id): string => (int) $id === 1 ? 'https://zeta.test/' : 'https://alpha.test/');
     when('restore_current_blog')->justReturn();
 
     expect(ptxt_build_multisite_sitemap_block('/map.xml'))
-        ->toBe("# Sitemaps\nSitemap: https://site1.test/map.xml\nSitemap: https://site2.test/map.xml\n");
+        ->toBe("# Sitemaps\nSitemap: https://zeta.test/map.xml\nSitemap: https://alpha.test/map.xml\n");
 
     // Once get_main_site_id() exists its answer wins over the default of 1.
     when('get_main_site_id')->justReturn(2);
 
     expect(ptxt_build_multisite_sitemap_block('/map.xml'))
-        ->toBe("# Sitemaps\nSitemap: https://site2.test/map.xml\nSitemap: https://site1.test/map.xml\n");
+        ->toBe("# Sitemaps\nSitemap: https://alpha.test/map.xml\nSitemap: https://zeta.test/map.xml\n");
 });
 
 it('returns an empty block on a single site without asking for sites', function (): void {
@@ -60,7 +61,7 @@ it('returns an empty block when the network has no public sites, asking for publ
 
 it('lists the root site first and the child sites alphabetically, ignoring case', function (): void {
     Network::stub([
-        3 => ['1', 'https://zeta.test/'],
+        3 => ['1', 'https://Zeta.test/'],
         1 => ['1', 'https://root.test/'],
         4 => ['1', 'https://Alpha.test/'],
         2 => ['1', 'https://beta.test/'],
@@ -71,7 +72,7 @@ it('lists the root site first and the child sites alphabetically, ignoring case'
         ."Sitemap: https://root.test/sitemaps.xml\n"
         ."Sitemap: https://Alpha.test/sitemaps.xml\n"
         ."Sitemap: https://beta.test/sitemaps.xml\n"
-        ."Sitemap: https://zeta.test/sitemaps.xml\n"
+        ."Sitemap: https://Zeta.test/sitemaps.xml\n"
     );
 });
 
@@ -108,10 +109,10 @@ it('switches to each site, reads its home URL by blog id, and trims trailing sla
 it('treats the main site id and the blog id as integers when comparing them', function (): void {
     Network::stub([
         7 => ['1', 'https://main.test/'],
-        8 => ['1', 'https://other.test/'],
+        8 => ['1', 'https://earlier.test/'],
     ], '7');
     expect(ptxt_build_multisite_sitemap_block())->toBe(
-        "# Sitemaps\nSitemap: https://main.test/sitemaps.xml\nSitemap: https://other.test/sitemaps.xml\n"
+        "# Sitemaps\nSitemap: https://main.test/sitemaps.xml\nSitemap: https://earlier.test/sitemaps.xml\n"
     );
 });
 

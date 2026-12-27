@@ -121,10 +121,16 @@ it('saves nothing when the nonce does not verify', function (): void {
 
 it('saves nothing when there is no nonce', function (): void {
     $_POST = ['custom_robots_txt' => 'x'];
-    Functions\expect('wp_verify_nonce')->never();
+    $verified = [];
+    when('wp_verify_nonce')->alias(function (string $nonce) use (&$verified): bool {
+        $verified[] = $nonce;
+
+        return false;
+    });
 
     expect(Render::capture('ptxt_render_settings_page'))->not->toContain('Settings saved.')
-        ->and(OptionStore::$updates)->toBe([]);
+        ->and(OptionStore::$updates)->toBe([])
+        ->and($verified)->toBe([]);
 });
 
 it('holds back a robots.txt that blocks every crawler until it is confirmed', function (): void {

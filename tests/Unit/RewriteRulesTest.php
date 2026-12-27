@@ -68,7 +68,8 @@ it('flushes a network updated in place, which has no activation ID yet', functio
 
     PluginHooks::callback('action', 'wp_loaded')();
 
-    expect(OptionStore::$updates)->toBe([['ptxt_rewrite_flag', PTXT_VERSION.' ']]);
+    expect(OptionStore::$reads)->toBe([['ptxt_rewrite_flag', '']])
+        ->and(OptionStore::$updates)->toBe([['ptxt_rewrite_flag', PTXT_VERSION.' ']]);
 });
 
 it('neither flushes nor stores the flag while a site may be loaded without its own plugins', function (bool $installing, bool $recovery, bool $cli): void {

@@ -105,9 +105,24 @@ it('saves nothing when the nonce does not verify', function (): void {
 
 it('saves nothing when there is no nonce', function (): void {
     $_POST = ['ptxt_ga4_measurement_id' => 'G-1'];
+    $verified = [];
+    when('wp_verify_nonce')->alias(function (string $nonce) use (&$verified): bool {
+        $verified[] = $nonce;
+
+        return false;
+    });
 
     expect(Render::capture('ptxt_render_network_tracking_page'))->not->toContain('Tracking settings saved.')
-        ->and(OptionStore::$siteUpdates)->toBe([]);
+        ->and(OptionStore::$siteUpdates)->toBe([])
+        ->and($verified)->toBe([]);
+});
+
+it('shows a saved credential that is not text as empty', function (): void {
+    OptionStore::$siteOptions = ['ptxt_ga4_measurement_id' => ['G-1'], 'ptxt_ga4_api_secret' => 'sec'];
+
+    expect(Render::capture('ptxt_render_network_tracking_page'))
+        ->toContain('value="[attr:]"')
+        ->toContain('value="[attr:sec]"');
 });
 
 it('shows the credentials it has just saved', function (): void {

@@ -92,6 +92,10 @@ function ptxt_physical_robots_exists(): bool
  */
 function ptxt_scalar_string(mixed $value, string $default): string
 {
+    // The `string` return type converts a scalar the same way in this file, which does not declare
+    // strict types, so no test can see the cast go. It stays so that static analysis sees a string.
+    // owner: @joshdaugherty, review: 2027-01-27
+    // @pest-mutate-ignore: RemoveStringCast
     return is_scalar($value) ? (string) $value : $default;
 }
 
@@ -130,16 +134,17 @@ function ptxt_unslashed_string(mixed $value): string
  * that Disallow: / rules targeted at specific bots (SemrushBot, AhrefsBot,
  * etc.) do not trigger the guard. Only a blanket block of all crawlers does.
  *
- * @param  mixed  $content  The saved robots.txt; anything that is not a non-empty string does not block.
+ * @param  mixed  $content  The saved robots.txt; anything that is not a string does not block.
  */
 function ptxt_wildcard_disallows_root($content): bool
 {
-    if (! is_string($content) || $content === '') {
+    if (! is_string($content)) {
         return false;
     }
 
     // Split on CRLF, CR or LF; explode() always returns a list, where preg_split() can return false.
-    $lines = explode("\n", str_replace(["\r\n", "\r"], "\n", $content));
+    // A CRLF becomes two line feeds, and the blank line between them is ignored below.
+    $lines = explode("\n", str_replace("\r", "\n", $content));
 
     $in_wildcard_group = false;
     // Consecutive User-agent: lines form one group (RFC 9309, section 2.1).
@@ -361,9 +366,9 @@ add_action('template_redirect', function (): void {
  * /llms.txt and /llms-full.txt.
  */
 add_filter('redirect_canonical', function ($redirect_url, $requested_url) {
-    $path = parse_url(ptxt_scalar_string($requested_url, ''), PHP_URL_PATH);
+    $path = is_string($requested_url) ? parse_url($requested_url, PHP_URL_PATH) : null;
     // parse_url() returns false for a malformed URL and null for one with no path.
-    if (! is_string($path) || $path === '') {
+    if (! is_string($path)) {
         return $redirect_url;
     }
 

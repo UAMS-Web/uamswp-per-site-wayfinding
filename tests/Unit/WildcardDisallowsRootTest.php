@@ -29,7 +29,8 @@ it('does not flag a robots.txt that leaves the site crawlable', function (mixed 
     expect(ptxt_wildcard_disallows_root($robots))->toBeFalse();
 })->with([
     'empty string' => [''],
-    'not a string' => [null],
+    'null' => [null],
+    'a list of blocking lines' => [['User-agent: *', 'Disallow: /']],
     'path-only disallow' => ["User-agent: *\nDisallow: /wp-admin/\n"],
     'commented-out disallow' => ["User-agent: *\n# Disallow: /\n"],
     'comment-only robots.txt' => ["# User-agent: *\n# Disallow: /\n"],

@@ -13,9 +13,9 @@ One entry per symptom, as you meet it: what you see, its cause, and the fix.
 
 `https://site-a.example.com/llms.txt` (or `/llms-full.txt`) answers `404`, or shows the theme's not-found page.
 
-**Cause:** that subsite's stored rewrite rules do not include the plugin's two rules. The plugin flushes rewrite rules when it is activated, and WordPress runs that step once, on the site where the plugin is activated, so other subsites keep the rules they had until they are flushed.
+**Cause:** that subsite's stored rewrite rules do not include the plugin's two rules. Each subsite flushes its rules once, on its first load after the plugin is activated or updated, so a 404 after that means the rules were replaced later, or a cache still holds the earlier 404. In v1.3.3 and earlier, only the site where the plugin was activated flushed its rules.
 
-**Fix:** on the affected subsite, go to Settings, then Permalinks, and select Save Changes without changing anything. That flushes the subsite's rewrite rules.
+**Fix:** on the affected subsite, go to Settings, then Permalinks, and select Save Changes without changing anything. That flushes the subsite's rewrite rules. If the address still answers `404`, clear any page cache for it.
 
 ## llms.txt shows "not yet configured"
 

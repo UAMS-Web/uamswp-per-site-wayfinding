@@ -14,7 +14,7 @@ On a subdirectory network the two `llms` URLs sit under each subsite's path, for
 
 **No trailing slash.** WordPress would normally redirect `/llms.txt` to `/llms.txt/`. The plugin turns that redirect off for the two `llms` paths, including under a subdirectory subsite's path.
 
-**Rewrite rules.** The two rules are registered on every request and flushed when the plugin is activated. WordPress runs the activation step once, on the site where the plugin is activated, so another subsite's stored rules can lack them until they are flushed there: [Troubleshooting](Troubleshooting.md#llmstxt-answers-404).
+**Rewrite rules.** The two rules are registered on every request and flushed once per subsite, on its first load after the plugin is activated or updated. The option `ptxt_rewrite_flag` records that a subsite has done it. If the files still answer 404: [Troubleshooting](Troubleshooting.md#llmstxt-answers-404).
 
 ## The Disallow guard
 

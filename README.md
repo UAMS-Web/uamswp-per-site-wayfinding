@@ -15,7 +15,7 @@ Built for the UAMS multisite federation but written to work on any WordPress Mul
 - Detects physical `robots.txt` files at the web root and warns super admins when the editor is being shadowed by a file on disk.
 - Provides a network-level **Sitemap Block Generator** that emits a sorted `# Sitemaps` block listing every public subsite for copy-paste into physical `robots.txt` files.
 - Optionally logs every request for `llms.txt` and `llms-full.txt` to GA4 via the Measurement Protocol, with the requested file, user agent, requester IP, and site host recorded as event parameters.
-- Flushes rewrite rules on activation so `/llms.txt` and `/llms-full.txt` resolve on the site where the plugin is activated.
+- Flushes each subsite's rewrite rules once, on its first load after the plugin is activated or updated, so `/llms.txt` and `/llms-full.txt` resolve on every subsite, including one created later.
 
 ## Documentation
 
@@ -34,7 +34,7 @@ The [wiki](https://github.com/UAMS-Web/uamswp-per-site-wayfinding/wiki) holds th
 1. Copy the plugin folder into `wp-content/plugins/` on the multisite install.
 2. Go to **Network Admin: Plugins** and network-activate **UAMSWP Per-Site robots.txt, llms.txt, llms-full.txt**.
 3. On each subsite, go to **Settings: Site Files** to edit that subsite's content.
-4. Activation flushes rewrite rules on the site where the plugin is activated; WordPress runs that step once, not on every subsite. If `/llms.txt` or `/llms-full.txt` returns a 404 on another subsite, visit **Settings: Permalinks** on that subsite and click Save to flush its rules.
+4. Nothing to do for rewrite rules: each subsite flushes its own on its first load after activation. If `/llms.txt` or `/llms-full.txt` still returns a 404 on a subsite, visit **Settings: Permalinks** there and click Save.
 5. (Optional) Configure GA4 tracking under **Network Admin: Settings: Site Files Tracking**.
 6. (Optional) If the site uses a physical `robots.txt` file, visit **Network Admin: Settings: Sitemap Block Generator** and paste the generated block into the physical file.
 

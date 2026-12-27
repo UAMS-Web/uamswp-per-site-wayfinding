@@ -399,11 +399,12 @@ add_filter('redirect_canonical', function ($redirect_url, $requested_url) {
  *
  * On wp_loaded, after the init hook where plugins and themes register their rules.
  * Not while WordPress is installing or upgrading, which loads a site without its
- * own plugins, and not under WP-CLI, which can be told to skip some: a flush there
- * would drop their rules. The site's next ordinary load does it instead.
+ * own plugins, not in recovery mode, which leaves out the ones that failed, and not
+ * under WP-CLI, which can be told to skip some: a flush there would drop their
+ * rules. The site's next ordinary load does it instead.
  */
 add_action('wp_loaded', function (): void {
-    if (wp_installing() || did_action('cli_init') > 0) {
+    if (wp_installing() || wp_is_recovery_mode() || did_action('cli_init') > 0) {
         return;
     }
     $flag = PTXT_VERSION.' '.ptxt_site_option_string('ptxt_activation_id');

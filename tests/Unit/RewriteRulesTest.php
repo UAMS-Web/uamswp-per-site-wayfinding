@@ -40,6 +40,7 @@ it('flushes a site once, then stores the flag, when its flag is not current', fu
     OptionStore::install();
     when('wp_installing')->justReturn(false);
     when('wp_is_recovery_mode')->justReturn(false);
+
     OptionStore::$siteOptions = ['ptxt_activation_id' => 'second-activation'];
     if ($stored !== null) {
         OptionStore::$options = ['ptxt_rewrite_flag' => $stored];
@@ -95,6 +96,7 @@ it('leaves the rules alone when the site has flushed for this version and activa
     OptionStore::$options = ['ptxt_rewrite_flag' => PTXT_VERSION.' second-activation'];
     when('wp_installing')->justReturn(false);
     when('wp_is_recovery_mode')->justReturn(false);
+
     Functions\expect('flush_rewrite_rules')->never();
 
     PluginHooks::callback('action', 'wp_loaded')();

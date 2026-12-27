@@ -36,6 +36,7 @@ it('records a new activation, adds the same two rules, then flushes without a ha
 
 it('flushes a site once, then stores the flag, when its flag is not current', function (?string $stored): void {
     OptionStore::install();
+    Functions\when('wp_installing')->justReturn(false);
     OptionStore::$siteOptions = ['ptxt_activation_id' => 'second-activation'];
     if ($stored !== null) {
         OptionStore::$options = ['ptxt_rewrite_flag' => $stored];
@@ -54,10 +55,37 @@ it('flushes a site once, then stores the flag, when its flag is not current', fu
     'the plugin turned off and on again' => [fn (): string => PTXT_VERSION.' first-activation'],
 ]);
 
+it('flushes a network updated in place, which has no activation ID yet', function (): void {
+    OptionStore::install();
+    Functions\when('wp_installing')->justReturn(false);
+    Functions\expect('flush_rewrite_rules')->once()->with(false);
+
+    PluginHooks::callback('action', 'wp_loaded')();
+
+    expect(OptionStore::$updates)->toBe([['ptxt_rewrite_flag', PTXT_VERSION.' ']]);
+});
+
+it('neither flushes nor stores the flag while a site may be loaded without its own plugins', function (bool $installing, bool $cli): void {
+    OptionStore::install();
+    Functions\when('wp_installing')->justReturn($installing);
+    if ($cli) {
+        do_action('cli_init');
+    }
+    Functions\expect('flush_rewrite_rules')->never();
+
+    PluginHooks::callback('action', 'wp_loaded')();
+
+    expect(OptionStore::$updates)->toBe([]);
+})->with([
+    'an install or a network upgrade' => [true, false],
+    'WP-CLI' => [false, true],
+]);
+
 it('leaves the rules alone when the site has flushed for this version and activation', function (): void {
     OptionStore::install();
     OptionStore::$siteOptions = ['ptxt_activation_id' => 'second-activation'];
     OptionStore::$options = ['ptxt_rewrite_flag' => PTXT_VERSION.' second-activation'];
+    Functions\when('wp_installing')->justReturn(false);
     Functions\expect('flush_rewrite_rules')->never();
 
     PluginHooks::callback('action', 'wp_loaded')();

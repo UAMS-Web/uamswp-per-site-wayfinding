@@ -397,9 +397,15 @@ add_filter('redirect_canonical', function ($redirect_url, $requested_url) {
  * because a site can lose the rules while the plugin is off, and the version
  * alone would not change when it comes back on.
  *
- * On wp_loaded, when every plugin has registered its rules, so none is left out.
+ * On wp_loaded, after the init hook where plugins and themes register their rules.
+ * Not while WordPress is installing or upgrading, which loads a site without its
+ * own plugins, and not under WP-CLI, which can be told to skip some: a flush there
+ * would drop their rules. The site's next ordinary load does it instead.
  */
 add_action('wp_loaded', function (): void {
+    if (wp_installing() || did_action('cli_init') > 0) {
+        return;
+    }
     $flag = PTXT_VERSION.' '.ptxt_site_option_string('ptxt_activation_id');
     if (ptxt_option_string('ptxt_rewrite_flag', '') === $flag) {
         return;

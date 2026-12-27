@@ -12,6 +12,8 @@ use Brain\Monkey\Functions;
 use Tests\Support\OptionStore;
 use Tests\Support\PluginHooks;
 
+use function Brain\Monkey\Functions\when;
+
 it('adds a top-priority rewrite rule for each of the two files on init', function (): void {
     Functions\expect('add_rewrite_rule')->once()->with('^llms\.txt$', 'index.php?llms_txt=1', 'top');
     Functions\expect('add_rewrite_rule')->once()->with('^llms-full\.txt$', 'index.php?llms_full_txt=1', 'top');
@@ -36,11 +38,12 @@ it('records a new activation, adds the same two rules, then flushes without a ha
 
 it('flushes a site once, then stores the flag, when its flag is not current', function (?string $stored): void {
     OptionStore::install();
-    Functions\when('wp_installing')->justReturn(false);
+    when('wp_installing')->justReturn(false);
     OptionStore::$siteOptions = ['ptxt_activation_id' => 'second-activation'];
     if ($stored !== null) {
         OptionStore::$options = ['ptxt_rewrite_flag' => $stored];
     }
+
     Functions\expect('flush_rewrite_rules')->once()->with(false)->andReturnUsing(function (): void {
         // A flush that fails part way must leave the flag as it was, so the next load tries again.
         expect(OptionStore::$updates)->toBe([]);
@@ -57,7 +60,7 @@ it('flushes a site once, then stores the flag, when its flag is not current', fu
 
 it('flushes a network updated in place, which has no activation ID yet', function (): void {
     OptionStore::install();
-    Functions\when('wp_installing')->justReturn(false);
+    when('wp_installing')->justReturn(false);
     Functions\expect('flush_rewrite_rules')->once()->with(false);
 
     PluginHooks::callback('action', 'wp_loaded')();
@@ -67,10 +70,11 @@ it('flushes a network updated in place, which has no activation ID yet', functio
 
 it('neither flushes nor stores the flag while a site may be loaded without its own plugins', function (bool $installing, bool $cli): void {
     OptionStore::install();
-    Functions\when('wp_installing')->justReturn($installing);
+    when('wp_installing')->justReturn($installing);
     if ($cli) {
         do_action('cli_init');
     }
+
     Functions\expect('flush_rewrite_rules')->never();
 
     PluginHooks::callback('action', 'wp_loaded')();
@@ -85,7 +89,7 @@ it('leaves the rules alone when the site has flushed for this version and activa
     OptionStore::install();
     OptionStore::$siteOptions = ['ptxt_activation_id' => 'second-activation'];
     OptionStore::$options = ['ptxt_rewrite_flag' => PTXT_VERSION.' second-activation'];
-    Functions\when('wp_installing')->justReturn(false);
+    when('wp_installing')->justReturn(false);
     Functions\expect('flush_rewrite_rules')->never();
 
     PluginHooks::callback('action', 'wp_loaded')();
